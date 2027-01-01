@@ -71,6 +71,9 @@ commit message that doesn't follow it.
   plugin only calls `minimatch()`, which 11 keeps. Drop the override once the plugin asks for 11.
   Don't add the same override for ESLint in `api/` or `web/`: minimatch 11 changed the partial
   matching ESLint uses to find files, so it could lint or skip the wrong ones without an error.
+- **`api/package.json` overrides `minimatch`** for `@nestjs/cli`, which pins 11.0.10 exactly, a version
+  with denial-of-service advisories ([GHSA-p9q2-3w37-w9wr](https://github.com/advisories/GHSA-p9q2-3w37-w9wr),
+  fixed in 11.0.25). Drop the override once the CLI pins a fixed version.
 - **`api/package.json` overrides `fflate`** for Satori, which pins a release with an advisory in
   `unzipSync` ([GHSA-px8p-9vwx-vf98](https://github.com/advisories/GHSA-px8p-9vwx-vf98), fixed in
   0.7.5). Satori only calls `inflateSync`, to read the WOFF fonts. Drop the override once Satori
