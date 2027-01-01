@@ -1,0 +1,64 @@
+@let current = result();
+
+<div class="fields">
+  <app-age-field
+    label="One of you"
+    inputId="a"
+    errorId="a-error"
+    example="34"
+    [field]="pairForm.a"
+  />
+  <svg class="heart" aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
+    <path
+      fill-rule="evenodd"
+      clip-rule="evenodd"
+      d="M3.172 5.172a4 4 0 0 1 5.656 0L10 6.343l1.172-1.171a4 4 0 1 1 5.656 5.656L10 17.657l-6.828-6.829a4 4 0 0 1 0-5.656z"
+    />
+  </svg>
+  <app-age-field
+    label="The other one"
+    inputId="b"
+    errorId="b-error"
+    example="27"
+    [field]="pairForm.b"
+  />
+</div>
+
+<!-- Always on the page: see my-range.html. -->
+<div aria-live="polite" aria-atomic="true">
+  @if (current.kind === 'invalid') {
+    @for (error of current.errors; track error.id) {
+      <p class="error" [id]="error.id">{{ error.message }}</p>
+    }
+  } @else if (current.kind === 'minor') {
+    <p class="hint">This one is for two adults.</p>
+  } @else if (current.kind === 'verdict') {
+    <div class="verdict" [class.fails]="current.verdict.margin < 0" animate.enter="fade-in">
+      <h2 class="eyebrow">The verdict on {{ current.verdict.a }} and {{ current.verdict.b }}</h2>
+      <p class="emoji" aria-hidden="true">{{ current.verdict.emoji }}</p>
+      <p class="title">{{ current.verdict.title }}</p>
+      <p class="line">{{ current.verdict.line }}</p>
+      <p class="math">{{ current.verdict.math }}</p>
+    </div>
+  } @else {
+    <p class="hint">Enter both ages. The internet will judge.</p>
+  }
+</div>
+
+@if (verdict(); as verdict) {
+  <div class="actions" animate.enter="fade-in">
+    <app-share-button
+      text="The verdict is in."
+      [image]="image"
+      [fileName]="'agedate-' + verdict.a + '-' + verdict.b + '.png'"
+    />
+    <app-copy-button label="Copy link" done="Link copied!" [text]="link()" />
+  </div>
+  <section animate.enter="fade-in" aria-labelledby="facts-title">
+    <h2 id="facts-title" class="section-title">For the record</h2>
+    <app-note-list [notes]="facts()" />
+  </section>
+  <button type="button" class="text-button" (click)="tryGame.emit()">
+    Think you can do this in your head?&nbsp;→
+  </button>
+}

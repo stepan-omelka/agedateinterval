@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { datingRange, isAge } from './dating-range';
+import { datingRange, halfPlusSeven, isAge } from './dating-range';
 
 describe('datingRange', () => {
   it.each([
@@ -25,6 +25,13 @@ describe('datingRange', () => {
 
   it.each([0, -1, 121, 25.5, Number.NaN])('rejects %d', age => {
     expect(datingRange(age)).toBeUndefined();
+  });
+});
+
+describe('halfPlusSeven', () => {
+  it('keeps the half year that the range rounds up', () => {
+    expect(halfPlusSeven(27)).toBe(20.5);
+    expect(halfPlusSeven(30)).toBe(22);
   });
 });
 

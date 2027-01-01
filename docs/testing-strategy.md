@@ -28,21 +28,25 @@ There are two, both on [Vitest](https://vitest.dev):
 | **Command**     | `npm --prefix api test` (runs `shared/` too) | `npm --prefix web test`                             |
 
 `npm test` at the root runs both. There is no end-to-end layer: the only contract between `web`
-and `api` is the image URL `/api/story/:age`, which the controller tests and the `ShareButton` tests
-pin down from each side.
+and `api` is the image URL `/api/story/:age`, which the controller tests and `app.spec.ts` pin down
+from each side.
 
 ## 🧭 Which layer
 
-| A change to…                        | is tested by…                                                       |
-| :---------------------------------- | :------------------------------------------------------------------ |
-| the rule (`shared/dating-range.ts`) | a row in the `it.each` table of `shared/dating-range.test.ts`       |
-| what the API accepts or returns     | `api/src/story/story.controller.test.ts`, over HTTP                 |
-| which ages the API accepts          | `api/src/story/dating-range.pipe.test.ts`                           |
-| what the build draws, and where     | `api/src/prerender/prerenderer.test.ts`                             |
-| which URLs the CDN answers itself   | `api/src/vercel-config.test.ts`                                     |
-| what the image looks like           | a look at the PNG (`npm run dev`, open `/api/story/25`); not tested |
-| what the page shows for an input    | `web/src/app/app.spec.ts`                                           |
-| sharing and its fallbacks           | `web/src/app/share-button/*.spec.ts`                                |
+| A change to…                        | is tested by…                                                        |
+| :---------------------------------- | :------------------------------------------------------------------- |
+| the rule (`shared/dating-range.ts`) | a row in the `it.each` table of `shared/dating-range.test.ts`        |
+| what the API accepts or returns     | `api/src/story/story.controller.test.ts`, over HTTP                  |
+| which ages the API accepts          | `api/src/story/dating-range.pipe.test.ts`                            |
+| what the build draws, and where     | `api/src/prerender/prerenderer.test.ts`                              |
+| which URLs the CDN answers itself   | `api/src/vercel-config.test.ts`                                      |
+| what the image looks like           | a look at the PNG (`npm run dev`, open `/api/story/25`); not tested  |
+| what a couple's image looks like    | a look at the PNG (share a verdict in the browser); not tested       |
+| what "Me" shows, switching modes    | `web/src/app/app.spec.ts`                                            |
+| what "Us two" or the game shows     | `web/src/app/couple/couple.spec.ts`, `web/src/app/game/game.spec.ts` |
+| a joke, a verdict or a fact         | a row in the `*.spec.ts` beside it, with the ages where it changes   |
+| what a link opens                   | `web/src/app/address.spec.ts`                                        |
+| sharing and its fallbacks           | `web/src/app/share-button/*.spec.ts`                                 |
 
 The project READMEs list each layer's footguns: [web](../web/README.md#-testing),
 [api](../api/README.md#-testing).

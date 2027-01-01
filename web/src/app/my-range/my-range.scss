@@ -1,0 +1,28 @@
+.reminder {
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--slate-600);
+}
+
+.too-young {
+  padding: 1.5rem;
+  border: 1px solid var(--amber-100);
+  border-radius: 1rem;
+  background: var(--amber-50);
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--amber-800);
+}
+
+.teddy {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 1.875rem;
+}
+
+.too-young-title {
+  margin-bottom: 0.25rem;
+  font-size: 1rem;
+  color: var(--amber-900);
+}

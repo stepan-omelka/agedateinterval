@@ -21,6 +21,11 @@ export function isAge(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= MAX_AGE;
 }
 
+/** The rule itself: half of `age` plus seven, exact (20.5 at 27). */
+export function halfPlusSeven(age: number): number {
+  return age / 2 + 7;
+}
+
 /**
  * The dating range for `age`, or `undefined` if the rule gives no range: the age is below
  * {@link MIN_AGE} or isn't one {@link isAge} accepts.
@@ -29,7 +34,7 @@ export function datingRange(age: number): DatingRange | undefined {
   if (!isAge(age) || age < MIN_AGE) {
     return undefined;
   }
-  const exactMin = age / 2 + 7;
+  const exactMin = halfPlusSeven(age);
   return {
     // Half a year matters when you're young (17.5 is not 18), so keep it up to 25.
     // Above that, round up to the youngest whole age the rule still allows.

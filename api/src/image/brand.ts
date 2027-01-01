@@ -9,7 +9,7 @@ export const BRAND_GRADIENT = 'linear-gradient(160deg, #ec4899 0%, #8b5cf6 100%)
  */
 export const BRAND_TEXT = { fontFamily: 'Inter', fontKerning: 'none' } as const;
 
-/** The heart from the web app's age field and favicon. */
+/** The heart from the web app and its favicon. */
 export function heart(size: number, color: string): ImageNode {
   return h(
     'svg',

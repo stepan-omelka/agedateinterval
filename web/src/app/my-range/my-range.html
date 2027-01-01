@@ -1,0 +1,47 @@
+@let current = result();
+
+<app-age-field label="Your age" inputId="age" errorId="age-error" [field]="ageForm.age" />
+
+<!-- Always on the page and holding every state, the error too: screen readers only
+     reliably announce changes inside a live region that was there before the change. -->
+<div aria-live="polite" aria-atomic="true">
+  @if (current.kind === 'invalid') {
+    <p id="age-error" class="error">{{ current.message }}</p>
+  } @else if (current.kind === 'range') {
+    <app-range-card animate.enter="fade-in" [range]="current.range" />
+    @if (needsReminder()) {
+      <p class="reminder">A meme, not the law. Adults date adults, whatever the math says.</p>
+    }
+  } @else if (current.kind === 'too-young') {
+    <div class="too-young" animate.enter="fade-in">
+      <span class="teddy" aria-hidden="true">🧸</span>
+      <h2 class="too-young-title">Too young to date!</h2>
+      <p>The rule breaks down mathematically below age {{ minAge }}.</p>
+    </div>
+  } @else if (current.kind === 'empty') {
+    <p class="hint">Enter your age above to see the magic.</p>
+  }
+</div>
+
+@if (current.kind === 'range') {
+  <app-share-button
+    animate.enter="fade-in"
+    text="Check my dating range!"
+    [image]="image"
+    [fileName]="'agedate-' + current.age + '.png'"
+  />
+}
+
+@if (adult(); as adult) {
+  <section animate.enter="fade-in" aria-labelledby="chart-title">
+    <h2 id="chart-title" class="section-title">Your future in one chart</h2>
+    <app-range-chart [age]="adult.age" />
+  </section>
+  <section animate.enter="fade-in" aria-labelledby="opinions-title">
+    <h2 id="opinions-title" class="section-title">Second opinions</h2>
+    <app-note-list [notes]="adult.opinions" />
+  </section>
+  <button type="button" class="text-button" (click)="checkCouple.emit()">
+    Got someone in mind? Check the two of&nbsp;you&nbsp;→
+  </button>
+}

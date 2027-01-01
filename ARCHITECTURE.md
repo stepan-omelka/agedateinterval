@@ -33,9 +33,12 @@ graph LR
 - **The rule runs in two places.** The browser computes the range once typing pauses; the build
   computes it again to draw the images. Both import [`shared`](./shared/README.md), so the numbers on
   screen and in the image cannot disagree.
-- **Every story image is drawn at build time**: only ages 14 to 120 have a range, so the build
-  renders all 107 and the CDN serves them as static files. The function runs only to turn away an
-  invalid age.
+- **Every story image of a range is drawn at build time**: only ages 14 to 120 have a range, so the
+  build renders all 107 and the CDN serves them as static files. The function runs only to turn away
+  an invalid age.
+- **The story image of a couple is drawn in the browser**, on a canvas. There are 5,356 possible
+  couples: too many for the build, and drawing them in the function would spend the free plan's CPU
+  time. The verdicts, the facts and the game live in `web` alone.
 - **In development there are two origins**: the Angular dev server (port 4400) proxies `/api/*` to
   the NestJS server (port 3400), which draws each image on request, so the browser still talks to
   one.
@@ -44,7 +47,7 @@ graph LR
 
 | Project                        | Runs in                                |                                                      |
 | :----------------------------- | :------------------------------------- | :--------------------------------------------------- |
-| [`web`](./web/README.md)       | the browser                            | The single screen: age field, range, share button    |
+| [`web`](./web/README.md)       | the browser                            | The three modes: my range, the two of us, the game   |
 | [`api`](./api/README.md)       | the build, a Vercel Function (Node.js) | Draws the images; answers `/api/*`                   |
 | [`shared`](./shared/README.md) | both, compiled into each               | The dating-range rule; plain TypeScript, no packages |
 

@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { App } from './app';
 
@@ -13,10 +13,22 @@ describe('App', () => {
     });
     fixture = TestBed.createComponent(App);
     page = fixture.nativeElement;
+    document.body.append(page);
     await fixture.whenStable();
   });
 
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    history.replaceState(null, '', '/');
+  });
+
+  function press(label: string): void {
+    const button = [...page.querySelectorAll('button')].find(({ textContent }) =>
+      textContent?.includes(label),
+    );
+    button?.click();
+    TestBed.tick();
+  }
 
   /** The input labelled "Your age", found through its label as a screen reader finds it. */
   function ageField(): HTMLInputElement {
@@ -51,7 +63,7 @@ describe('App', () => {
 
   it('asks for an age until one is entered', () => {
     expect(results()).toBe('Enter your age above to see the magic.');
-    expect(page.querySelector('button')).toBeNull();
+    expect(page.textContent).not.toContain('Painting pixels');
   });
 
   it('shows the dating range and the share button', () => {
@@ -59,7 +71,9 @@ describe('App', () => {
 
     const values = [...page.querySelectorAll('dd')].map(dd => dd.textContent);
     expect(values).toEqual(['17.5', '28']);
-    expect(page.querySelector('button')?.textContent).toContain('Painting pixels');
+    expect(page.textContent).toContain('Painting pixels');
+    // The contract with the API: api/src/story/story.controller.test.ts has the other side.
+    TestBed.inject(HttpTestingController).expectOne('/api/story/21');
   });
 
   it('waits for typing to pause, so "2" of "25" never shows as too young', async () => {
@@ -105,5 +119,44 @@ describe('App', () => {
     expect(ageField().getAttribute('aria-invalid')).toBe('false');
     expect(fieldDescription()).toBeNull();
     expect(results()).not.toContain('Max age');
+  });
+
+  it('gives an adult the chart and the second opinions', () => {
+    enterAge('34');
+
+    expect(page.textContent).toContain('Your future in one chart');
+    expect(page.textContent).toContain('Retired 8 years ago.');
+    expect(page.textContent).not.toContain('A meme, not the law.');
+  });
+
+  it('gives a teenager the range and a reminder, no jokes', () => {
+    enterAge('17');
+
+    expect(results()).toContain('Your dating range');
+    expect(results()).toContain('A meme, not the law.');
+    expect(page.textContent).not.toContain('Second opinions');
+    expect(page.textContent).not.toContain('Check the two of you');
+  });
+
+  it('keeps the entered age, in the address too, and hands it to the couple', () => {
+    enterAge('34');
+    expect(location.search).toBe('?age=34');
+
+    press('Got someone in mind?');
+    const pressed = page.querySelector('[aria-pressed=true]');
+    expect(pressed?.textContent?.trim()).toBe('Us two');
+    expect(document.activeElement).toBe(pressed);
+    expect(page.querySelector('input')?.value).toBe('34');
+    expect(location.search).toBe('?pair');
+
+    press('Me');
+    expect(ageField().value).toBe('34');
+  });
+
+  it('opens the game', () => {
+    press('Game');
+
+    expect(page.textContent).toContain('Pass or yikes?');
+    expect(location.search).toBe('?game');
   });
 });

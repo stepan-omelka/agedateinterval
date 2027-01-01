@@ -1,0 +1,66 @@
+<svg
+  class="chart"
+  viewBox="0 0 264 212"
+  role="img"
+  aria-label="Your age across, theirs up. The range widens as you get older, while Leo's law stays flat at 25."
+>
+  @for (row of rows; track row.age) {
+    <line
+      class="grid"
+      [attr.x1]="plot.left"
+      [attr.x2]="plot.right"
+      [attr.y1]="row.y"
+      [attr.y2]="row.y"
+    />
+    <text class="tick" text-anchor="end" [attr.x]="plot.left - 5" [attr.y]="row.y + 3.5">
+      {{ row.age }}
+    </text>
+  }
+  @for (column of columns(); track column.age) {
+    <text
+      class="tick"
+      [attr.text-anchor]="column.anchor"
+      [attr.x]="column.x"
+      [attr.y]="plot.bottom + 16"
+    >
+      {{ column.age }}
+    </text>
+  }
+
+  <text class="tick" x="0" y="8">Their age</text>
+  <text class="tick" text-anchor="end" [attr.x]="plot.right" [attr.y]="plot.bottom + 32">
+    Your age
+  </text>
+
+  <polygon class="cone" [attr.points]="cone()" />
+  <line class="leo" [attr.x1]="plot.left" [attr.x2]="plot.right" [attr.y1]="leo" [attr.y2]="leo" />
+  <text class="leo-label" text-anchor="end" [attr.x]="plot.right" [attr.y]="leo - 4">
+    Leo's law
+  </text>
+
+  <line
+    class="marker"
+    [attr.x1]="marker().x"
+    [attr.x2]="marker().x"
+    [attr.y1]="marker().min"
+    [attr.y2]="marker().max"
+  />
+  <circle class="dot" r="4.5" [attr.cx]="marker().x" [attr.cy]="marker().min" />
+  <circle class="dot" r="4.5" [attr.cx]="marker().x" [attr.cy]="marker().max" />
+</svg>
+
+<div class="slider">
+  <label for="fast-forward">Fast forward</label>
+  <span class="reading">At {{ shownAge() }}: {{ shown().min }}–{{ shown().max }}</span>
+  <input
+    #slider
+    id="fast-forward"
+    type="range"
+    [min]="start"
+    [max]="end()"
+    [value]="shownAge()"
+    [attr.aria-valuetext]="'At ' + shownAge() + ', from ' + shown().min + ' to ' + shown().max"
+    (input)="shownAge.set(slider.valueAsNumber)"
+  />
+</div>
+<p class="caption">After 36, Leo's law and the rule can't both be right.</p>

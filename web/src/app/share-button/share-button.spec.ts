@@ -1,11 +1,24 @@
-import { provideHttpClient } from '@angular/common/http';
+import { httpResource, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { ShareButton } from './share-button';
 import { type ShareOutcome, StoryShare } from './story-share';
 
+/** Loads the image the way the "Me" mode does. */
+@Component({
+  imports: [ShareButton],
+  template: `
+    <app-share-button text="Look!" [image]="image" [fileName]="'agedate-' + age() + '.png'" />
+  `,
+})
+class Host {
+  readonly age = signal(25);
+  readonly image = httpResource.blob(() => `/api/story/${this.age()}`);
+}
+
 describe('ShareButton', () => {
-  let fixture: ComponentFixture<ShareButton>;
+  let fixture: ComponentFixture<Host>;
   let http: HttpTestingController;
   let share: ReturnType<typeof vi.fn<StoryShare['share']>>;
 
@@ -21,8 +34,7 @@ describe('ShareButton', () => {
       ],
     });
     http = TestBed.inject(HttpTestingController);
-    fixture = TestBed.createComponent(ShareButton);
-    fixture.componentRef.setInput('age', 25);
+    fixture = TestBed.createComponent(Host);
     // Not whenStable(): the image request is a pending task until the test flushes it.
     TestBed.tick();
   });
@@ -62,7 +74,7 @@ describe('ShareButton', () => {
     await loadImage();
     await clickShare(Promise.resolve('shared'));
 
-    expect(share).toHaveBeenCalledWith(image, 'agedate-25.png');
+    expect(share).toHaveBeenCalledWith(image, 'agedate-25.png', 'Look!');
     expect(status()).toBe('');
   });
 
@@ -87,7 +99,7 @@ describe('ShareButton', () => {
     await clickShare(Promise.resolve('downloaded'));
     expect(status()).toBe('Image downloaded!');
 
-    fixture.componentRef.setInput('age', 30);
+    fixture.componentInstance.age.set(30);
     await loadImage('/api/story/30');
 
     expect(status()).toBe('');
