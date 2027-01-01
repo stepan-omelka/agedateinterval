@@ -110,10 +110,14 @@ export class Game {
     this.state.set({ kind: 'playing', round: nextRound(streak), streak });
   }
 
-  protected onKey({ key, repeat }: KeyboardEvent): void {
-    // A key held down repeats, and would answer pairs nobody has read.
-    if (!repeat && (key === 'ArrowLeft' || key === 'ArrowRight')) {
-      this.answer(key === 'ArrowLeft');
+  protected onKey(event: KeyboardEvent): void {
+    // A key held down repeats, and would answer pairs nobody has read; with a modifier it is the
+    // browser's own shortcut, such as Alt+← for "back".
+    if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+      return;
+    }
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      this.answer(event.key === 'ArrowLeft');
     }
   }
 

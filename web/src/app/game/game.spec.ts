@@ -97,12 +97,12 @@ describe('Game', () => {
     expect(document.activeElement?.textContent).toContain('Wrong!');
   });
 
-  it('ignores a held arrow key', () => {
+  it.each([{ repeat: true }, { altKey: true }])('ignores an arrow key with %o', modifier => {
     open();
     press('Start');
 
     document.activeElement?.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'ArrowLeft', repeat: true }),
+      new KeyboardEvent('keydown', { key: 'ArrowLeft', ...modifier }),
     );
     TestBed.tick();
     expect(screen.textContent).toContain('Streak 0');

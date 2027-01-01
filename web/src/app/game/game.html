@@ -8,8 +8,10 @@
         Two ages, one rule: does the younger one reach half the older one's age plus seven? The
         clock gets faster and the pairs get closer.
       </p>
-      @if (page.beat; as beat) {
-        <p class="beat">Your friend got {{ beat }}. Beat that.</p>
+      @if (timed()) {
+        @if (page.beat; as beat) {
+          <p class="beat">Your friend got {{ beat }}. Beat that.</p>
+        }
       }
       <button type="button" class="button" (click)="start()">Start</button>
     </div>
