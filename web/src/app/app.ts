@@ -1,51 +1,44 @@
-import { Component, computed, signal } from '@angular/core';
-import { FormField, debounce, form, max, min, validate } from '@angular/forms/signals';
-import { type DatingRange, MAX_AGE, MIN_AGE, datingRange } from '@shared/dating-range';
-import { RangeCard } from './range-card/range-card';
-import { ShareButton } from './share-button/share-button';
-
-type Result =
-  | { kind: 'empty' }
-  | { kind: 'invalid'; message: string }
-  | { kind: 'too-young' }
-  | { kind: 'range'; age: number; range: DatingRange };
+import {
+  Component,
+  type ElementRef,
+  Injector,
+  afterNextRender,
+  inject,
+  viewChildren,
+} from '@angular/core';
+import type { Mode } from './address';
+import { Couple } from './couple/couple';
+import { Game } from './game/game';
+import { MyRange } from './my-range/my-range';
+import { PageState } from './page-state';
 
 @Component({
   selector: 'app-root',
-  imports: [FormField, RangeCard, ShareButton],
+  imports: [Couple, Game, MyRange],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
 export class App {
-  protected readonly minAge = MIN_AGE;
+  protected readonly page = inject(PageState);
+  private readonly injector = inject(Injector);
 
-  private readonly model = signal<{ age: number | null }>({ age: null });
+  protected readonly modes: readonly { mode: Mode; label: string }[] = [
+    { mode: 'me', label: 'Me' },
+    { mode: 'couple', label: 'Us two' },
+    { mode: 'game', label: 'Game' },
+  ];
 
-  protected readonly ageForm = form(this.model, path => {
-    // Wait for typing to pause (or the field to lose focus): while "25" is typed, the "2" alone
-    // would flash "Too young to date!" and a screen reader would announce it.
-    debounce(path.age, 300);
-    min(path.age, 1, { message: `Enter an age from 1 to ${MAX_AGE}.` });
-    max(path.age, MAX_AGE, { message: `Max age is ${MAX_AGE}! 🧛` });
-    validate(path.age, ({ value }) => {
-      const age = value();
-      return age === null || Number.isInteger(age)
-        ? undefined
-        : { kind: 'wholeYears', message: 'Use whole years, like 25.' };
+  private readonly switches = viewChildren<ElementRef<HTMLButtonElement>>('switch');
+
+  /**
+   * Opens `mode` from a link at the end of another one. The link leaves the page with its mode, so
+   * focus moves to the switch, which also scrolls back to the top.
+   */
+  protected follow(mode: Mode): void {
+    this.page.open(mode);
+    const index = this.modes.findIndex(option => option.mode === mode);
+    afterNextRender(() => this.switches()[index]?.nativeElement.focus(), {
+      injector: this.injector,
     });
-  });
-
-  protected readonly result = computed<Result>(() => {
-    const field = this.ageForm.age();
-    if (field.invalid()) {
-      // A parse error (such as "1e") comes from the browser and has no message.
-      return { kind: 'invalid', message: field.errors()[0]?.message ?? 'Enter your age in years.' };
-    }
-    const age = field.value();
-    if (age === null) {
-      return { kind: 'empty' };
-    }
-    const range = datingRange(age);
-    return range ? { kind: 'range', age, range } : { kind: 'too-young' };
-  });
+  }
 }

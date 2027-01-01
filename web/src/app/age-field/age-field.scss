@@ -1,0 +1,54 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--slate-600);
+}
+
+.input {
+  width: 100%;
+  padding: 0.5rem 0;
+  border: 0;
+  border-bottom: 4px solid var(--slate-200);
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 3rem;
+  font-weight: 900;
+  text-align: center;
+  color: var(--slate-700);
+  appearance: textfield;
+  transition: border-color 0.3s;
+
+  &::placeholder {
+    color: var(--placeholder);
+  }
+
+  &:focus {
+    border-bottom-color: var(--pink-500);
+    outline: none;
+  }
+
+  &[aria-invalid='true'] {
+    border-bottom-color: var(--rose-600);
+
+    // The red line replaces the pink focus color, so focus thickens the line instead.
+    &:focus {
+      box-shadow: 0 3px 0 var(--rose-600);
+    }
+  }
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
+  }
+}

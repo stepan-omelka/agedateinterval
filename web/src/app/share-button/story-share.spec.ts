@@ -35,31 +35,32 @@ describe('StoryShare', () => {
   it('opens the share sheet with the image as a file', async () => {
     const webShare = stubWebShare(() => Promise.resolve());
 
-    expect(await storyShare.share(image, 'agedate-25.png')).toBe('shared');
+    expect(await storyShare.share(image, 'agedate-25.png', 'Look!')).toBe('shared');
 
-    const [{ files }] = webShare.share.mock.calls[0] as unknown as [ShareData];
+    const [{ files, text }] = webShare.share.mock.calls[0] as unknown as [ShareData];
     expect(files?.[0]).toMatchObject({ name: 'agedate-25.png', type: 'image/png' });
+    expect(text).toBe('Look!');
     expect(click).not.toHaveBeenCalled();
   });
 
   it('does nothing more when the share sheet is closed', async () => {
     stubWebShare(() => Promise.reject(new DOMException('Cancelled', 'AbortError')));
 
-    expect(await storyShare.share(image, 'agedate-25.png')).toBe('canceled');
+    expect(await storyShare.share(image, 'agedate-25.png', 'Look!')).toBe('canceled');
     expect(click).not.toHaveBeenCalled();
   });
 
   it('downloads the image when the browser refuses to share', async () => {
     stubWebShare(() => Promise.reject(new DOMException('No gesture', 'NotAllowedError')));
 
-    expect(await storyShare.share(image, 'agedate-25.png')).toBe('downloaded');
+    expect(await storyShare.share(image, 'agedate-25.png', 'Look!')).toBe('downloaded');
     expect(click).toHaveBeenCalledOnce();
   });
 
   it('downloads the image where there is no share sheet', async () => {
     vi.useFakeTimers();
 
-    expect(await storyShare.share(image, 'agedate-25.png')).toBe('downloaded');
+    expect(await storyShare.share(image, 'agedate-25.png', 'Look!')).toBe('downloaded');
     const link = click.mock.contexts[0] as HTMLAnchorElement;
     expect(link.download).toBe('agedate-25.png');
     expect(link.href).toBe('blob:story');
@@ -72,6 +73,6 @@ describe('StoryShare', () => {
   it('passes on unexpected errors', async () => {
     stubWebShare(() => Promise.reject(new TypeError('broken')));
 
-    await expect(storyShare.share(image, 'agedate-25.png')).rejects.toThrow('broken');
+    await expect(storyShare.share(image, 'agedate-25.png', 'Look!')).rejects.toThrow('broken');
   });
 });

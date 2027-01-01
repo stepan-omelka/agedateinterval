@@ -1,0 +1,88 @@
+@let current = state();
+
+@switch (current.kind) {
+  @case ('ready') {
+    <div class="screen">
+      <h2 class="name">Pass or yikes?</h2>
+      <p class="text">
+        Two ages, one rule: does the younger one reach half the older one's age plus seven? The
+        clock gets faster and the pairs get closer.
+      </p>
+      @if (timed()) {
+        @if (page.beat; as beat) {
+          <p class="beat">Your friend got {{ beat }}. Beat that.</p>
+        }
+      }
+      <button type="button" class="button" (click)="start()">Start</button>
+    </div>
+  }
+  @case ('playing') {
+    <div
+      #question
+      class="screen"
+      role="group"
+      aria-label="Pass or yikes?"
+      aria-describedby="ages"
+      tabindex="-1"
+      (keydown)="onKey($event)"
+    >
+      <div class="score">
+        <span>Streak {{ current.streak }}</span>
+        @if (timed()) {
+          <span>{{ secondsLeft() }} s</span>
+        }
+      </div>
+      @if (timed()) {
+        <div class="clock"><div class="clock-left" [style.width.%]="timeLeft() * 100"></div></div>
+      }
+      <p id="ages" class="ages" aria-live="polite" aria-atomic="true">
+        {{ current.round.older }} <span class="and">and</span> {{ current.round.younger }}
+      </p>
+      <div class="answers">
+        <button type="button" class="button pass" (click)="answer(true)">Pass</button>
+        <button type="button" class="button yikes" (click)="answer(false)">Yikes</button>
+      </div>
+      <p class="keys">Or use the ← and → keys.</p>
+    </div>
+  }
+  @case ('over') {
+    <div class="screen">
+      <div #outcome class="outcome" tabindex="-1">
+        <h2 class="name">{{ current.late ? 'Out of time!' : 'Wrong!' }}</h2>
+        <p class="text">{{ explanation() }}</p>
+        <p class="result">
+          Streak <strong>{{ current.streak }}</strong>
+          <span class="best">Best {{ best() }}</span>
+        </p>
+        @if (current.timed) {
+          @if (page.beat; as beat) {
+            <p class="beat">
+              @if (current.streak > beat) {
+                You beat your friend's {{ beat }}. Tell them.
+              } @else if (current.streak === beat) {
+                You tied with your friend's {{ beat }}. Once more?
+              } @else {
+                Your friend still leads with {{ beat }}.
+              }
+            </p>
+          }
+        }
+      </div>
+      <button type="button" class="button" (click)="start()">Play again</button>
+      @if (challenge(); as challenge) {
+        <app-copy-button
+          label="Challenge a friend"
+          done="Challenge copied. Now paste it to them."
+          [text]="challenge"
+        />
+      }
+    </div>
+  }
+}
+
+@if (current.kind !== 'playing') {
+  <label class="timer">
+    <input #noTimer type="checkbox" [checked]="!timed()" (change)="timed.set(!noTimer.checked)" />
+    No timer (the best streak isn't saved)
+  </label>
+}

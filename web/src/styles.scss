@@ -58,6 +58,105 @@ dd {
   margin: 0;
 }
 
+// Quick taps, as in the game, must not zoom the page on iOS.
+button {
+  touch-action: manipulation;
+}
+
+// The look shared by the three modes.
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.75rem 1.5rem;
+  border: 0;
+  border-radius: 0.75rem;
+  // Darker than the page background, so the white label passes WCAG AA contrast.
+  background: linear-gradient(to right, var(--pink-600), var(--rose-600));
+  box-shadow: 0 10px 15px -3px color-mix(in srgb, var(--pink-600) 30%, transparent);
+  font: inherit;
+  font-weight: 700;
+  color: white;
+  cursor: pointer;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s,
+    opacity 0.2s;
+
+  &:hover:not([aria-disabled='true']) {
+    box-shadow: 0 10px 20px -3px color-mix(in srgb, var(--pink-600) 45%, transparent);
+  }
+
+  &:active:not([aria-disabled='true']) {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--pink-600);
+    outline-offset: 3px;
+  }
+
+  &[aria-disabled='true'] {
+    opacity: 0.75;
+    cursor: progress;
+  }
+
+  &.secondary {
+    border: 2px solid var(--pink-200);
+    background: white;
+    box-shadow: none;
+    color: var(--pink-700);
+  }
+}
+
+.text-button {
+  min-height: 2.75rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--pink-700);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 3px solid var(--pink-600);
+  }
+}
+
+.section-title {
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+  color: var(--slate-800);
+}
+
+.status {
+  min-height: 1.25rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--slate-600);
+}
+
+.error {
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--rose-700);
+}
+
+.hint {
+  padding: 1rem 0;
+  font-size: 0.875rem;
+  text-align: center;
+  color: var(--slate-600);
+}
+
 // Used with animate.enter on content that appears.
 .fade-in {
   animation: fade-in 0.4s ease-out;

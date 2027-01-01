@@ -14,13 +14,13 @@ export class StoryShare {
    * Call this straight from a click handler, with nothing awaited first: browsers only
    * open the share sheet during a user gesture, and iOS Safari is strict about it.
    */
-  async share(image: Blob, fileName: string): Promise<ShareOutcome> {
+  async share(image: Blob, fileName: string, text: string): Promise<ShareOutcome> {
     const file = new File([image], fileName, { type: image.type || 'image/png' });
     const navigator = this.document.defaultView?.navigator;
 
     if (navigator?.canShare?.({ files: [file] })) {
       try {
-        await navigator.share({ files: [file], title: 'Agedate', text: 'Check my dating range!' });
+        await navigator.share({ files: [file], title: 'Agedate', text });
         return 'shared';
       } catch (error) {
         if (isDomError(error, 'AbortError')) {

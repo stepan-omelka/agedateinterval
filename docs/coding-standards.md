@@ -16,7 +16,7 @@ The judgment calls a tool cannot make for you.
 - **A non-null assertion or a cast is a smell.** `!` usually means control-flow analysis cannot
   follow the code, so restructure it. A test double is the one place a cast is fine.
 - **Make illegal states unrepresentable.** A discriminated union (the `Result` in
-  `web/src/app/app.ts`) beats a set of booleans and optional fields.
+  `web/src/app/my-range/my-range.ts`) beats a set of booleans and optional fields.
 - **Prefer `undefined` to `null`** for an absent value, except where an API dictates `null`:
   Signal Forms models an empty number input as `null`, and `[attr.x]="null"` removes an attribute.
 - **Prefer a string-literal union to an `enum`**, and `type` to `interface`.

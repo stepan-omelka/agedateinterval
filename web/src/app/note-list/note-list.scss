@@ -1,0 +1,27 @@
+.notes {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--slate-100);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--slate-600);
+}
+
+.emoji {
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+.title {
+  font-size: 0.875rem;
+  color: var(--slate-800);
+}

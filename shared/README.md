@@ -1,8 +1,9 @@
 # Shared
 
-The "half your age plus seven" rule, in [`dating-range.ts`](./dating-range.ts): Agedate's only
-domain logic. The [web](../web/README.md) app shows the range and the [API](../api/README.md) draws
-it; both import this file, so the numbers cannot drift apart.
+The "half your age plus seven" rule, in [`dating-range.ts`](./dating-range.ts): the numbers
+everything else in Agedate starts from. The [web](../web/README.md) app shows the range, judges
+couples and runs the game by it, and the [API](../api/README.md) draws it; both import this file, so
+the numbers cannot drift apart.
 
 ## 📐 The rule
 

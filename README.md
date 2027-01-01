@@ -2,18 +2,25 @@
 
 **Live:** https://agedate.vercel.app
 
-What age is it OK to date? Enter your age and Agedate shows your range by the "half your age plus
-seven" rule, then turns it into an image for an Instagram or Facebook story.
+What age is it OK to date? Agedate answers with the "half your age plus seven" rule and the memes
+around it, in three modes:
+
+- **Me**: your range, a chart of where it is heading, and what the internet's other rules say.
+- **Us two**: the verdict on two ages, and how long to wait if it is a bad one.
+- **Game**: "Pass or yikes?", the rule against the clock.
+
+A range or a verdict becomes an image for an Instagram or Facebook story, and a link opens the same
+verdict or challenges a friend to beat a streak.
 
 A full stack portfolio project of [Štěpán Omelka](https://stepan-omelka-portfolio.vercel.app): an
 [Angular](https://angular.dev) frontend and a [NestJS](https://nestjs.com) API in one repo,
 deployed together as one project on [Vercel](https://vercel.com).
 
-| Project                        | What                                                |
-| :----------------------------- | :-------------------------------------------------- |
-| [`web`](./web/README.md)       | Angular 22 single-page app: the form and the result |
-| [`api`](./api/README.md)       | NestJS 12 app: draws the story image                |
-| [`shared`](./shared/README.md) | The dating-range rule, imported by both             |
+| Project                        | What                                        |
+| :----------------------------- | :------------------------------------------ |
+| [`web`](./web/README.md)       | Angular 22 single-page app: the three modes |
+| [`api`](./api/README.md)       | NestJS 12 app: draws the story image        |
+| [`shared`](./shared/README.md) | The dating-range rule, imported by both     |
 
 ## 🏛️ Architecture
 
